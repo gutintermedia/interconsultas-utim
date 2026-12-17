@@ -9,6 +9,8 @@ export type Servicio = {
   bajada: string
   reglas: string[]
   urgencia?: string
+  cortes: number[]
+  lavado: string
   estado: (hora: number, dia: number) => Estado
 }
 
@@ -18,6 +20,8 @@ const hoyHasta = (h: number, lim: number, siNo: string): Estado =>
 export const SERVICIOS: Servicio[] = [
   {
     id: 'endo',
+    cortes: [],
+    lavado: '#b9a98c',
     nombre: 'Endocrinología',
     sigla: "EN",
     color: '#af52de',
@@ -29,6 +33,8 @@ export const SERVICIOS: Servicio[] = [
   },
   {
     id: 'nutri',
+    cortes: [10],
+    lavado: '#a8b59a',
     nombre: 'Nutrición',
     sigla: "NU",
     color: '#34c759',
@@ -40,6 +46,8 @@ export const SERVICIOS: Servicio[] = [
   },
   {
     id: 'pali',
+    cortes: [8],
+    lavado: '#9fb0bd',
     nombre: 'Cuidados Paliativos',
     sigla: 'CP',
     color: '#007aff',
@@ -50,6 +58,8 @@ export const SERVICIOS: Servicio[] = [
   },
   {
     id: 'plas',
+    cortes: [10],
+    lavado: '#c9a7a0',
     nombre: 'Cirugía Plástica',
     sigla: "PL",
     color: '#ff2d55',
@@ -61,6 +71,8 @@ export const SERVICIOS: Servicio[] = [
   },
   {
     id: 'gastro',
+    cortes: [10, 14],
+    lavado: '#c79a6b',
     nombre: 'Gastroenterología',
     sigla: "GA",
     color: '#ff9500',

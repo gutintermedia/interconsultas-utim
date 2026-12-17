@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { SERVICIOS, type Servicio } from './servicios'
 
-const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
+const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
-const normalizar = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+const DESDE = 6, HASTA = 18
+const pos = (h: number) => `${((Math.min(Math.max(h, DESDE), HASTA) - DESDE) / (HASTA - DESDE)) * 100}%`
 
 function useAhora() {
   const [ahora, setAhora] = useState(() => new Date())
@@ -16,68 +17,78 @@ function useAhora() {
   return ahora
 }
 
-function Grupo({ s, hora, dia }: { s: Servicio; hora: number; dia: number }) {
+function Escala({ s, hora }: { s: Servicio; hora: number }) {
+  const fuera = hora < DESDE || hora > HASTA
+  return (
+    <div className="escala" aria-hidden>
+      <div className="regla">
+        {s.cortes.length > 0 && <span className="tramo" style={{ width: pos(s.cortes[0]) }} />}
+        {Array.from({ length: HASTA - DESDE + 1 }, (_, i) => (
+          <span key={i} className={`tick ${(DESDE + i) % 2 === 0 ? 'mayor' : ''}`} style={{ left: pos(DESDE + i) }}>
+            {(DESDE + i) % 2 === 0 && <em>{DESDE + i}</em>}
+          </span>
+        ))}
+        {s.cortes.map((c) => <span key={c} className="corte" style={{ left: pos(c) }}><em>{c} h</em></span>)}
+        <span className={`ahora ${fuera ? 'fuera' : ''}`} style={{ left: pos(hora) }} />
+      </div>
+      {s.cortes.length === 0 && <p className="sin-corte">sin hora de corte · respuesta 24–48 h</p>}
+    </div>
+  )
+}
+
+function Lamina({ s, n, hora, dia }: { s: Servicio; n: number; hora: number; dia: number }) {
   const e = s.estado(hora, dia)
   return (
-    <section className="grupo">
-      <a className="fila" href={s.url} target="_blank" rel="noopener noreferrer">
-        <span className="icono" style={{ background: s.color }} aria-hidden>{s.sigla}</span>
-        <span className="textos">
-          <span className="nombre">{s.nombre}</span>
-          <span className={`estado ${e.tono}`}>{e.texto}</span>
-        </span>
-        <svg className="flecha" viewBox="0 0 12 20" aria-hidden><path d="M2 2l8 8-8 8" /></svg>
+    <article className="lamina" style={{ '--lavado': s.lavado } as React.CSSProperties}>
+      <span className="mancha" aria-hidden />
+      <header className="rotulo">
+        <span className="fig">Lám. {String(n).padStart(2, '0')}</span>
+        <span className={`nota ${e.tono}`}>{e.texto}</span>
+      </header>
+      <h2>{s.nombre}</h2>
+      <p className="bajada">{s.bajada}</p>
+      <Escala s={s} hora={hora} />
+      <ul className="apuntes">
+        {s.reglas.map((r) => <li key={r}>{r}</li>)}
+        {s.urgencia && <li className="urg">{s.urgencia}</li>}
+      </ul>
+      <a className="abrir" href={s.url} target="_blank" rel="noopener noreferrer">
+        Abrir formulario <span aria-hidden>⟶</span>
       </a>
-      {(
-        <div className="pie-grupo">
-          <p>{s.bajada}.</p>
-          {s.reglas.map((r) => <p key={r}>{r}</p>)}
-          {s.urgencia && <p className="urg">{s.urgencia}</p>}
-        </div>
-      )}
-    </section>
+    </article>
   )
 }
 
 export default function App() {
   const ahora = useAhora()
-  const [q, setQ] = useState('')
-  const [chico, setChico] = useState(false)
-  const titulo = useRef<HTMLHeadingElement>(null)
-
-  useEffect(() => {
-    const el = titulo.current
-    if (!el) return
-    const io = new IntersectionObserver(([x]) => setChico(!x.isIntersecting), { rootMargin: '-44px 0px 0px 0px' })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
-
   const hora = ahora.getHours() + ahora.getMinutes() / 60
   const dia = ahora.getDay()
   const hhmm = ahora.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false })
-  const lista = useMemo(() => {
-    const n = normalizar(q.trim())
-    return n ? SERVICIOS.filter((s) => normalizar(`${s.nombre} ${s.bajada} ${s.reglas.join(' ')}`).includes(n)) : SERVICIOS
-  }, [q])
-
   return (
-    <>
-      <nav className={`barra ${chico ? 'con-titulo' : ''}`}>
-        <span className="barra-titulo">Interconsultas</span>
-      </nav>
-      <main className="pagina">
-        <p className="fecha">{DIAS[dia]} {ahora.getDate()} de {MESES[ahora.getMonth()]} · {hhmm}</p>
-        <h1 ref={titulo}>Interconsultas</h1>
-        <label className="buscar">
-          <svg viewBox="0 0 24 24" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="m20 20-4.8-4.8" /></svg>
-          <input type="search" placeholder="Buscar" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
-        </label>
-        <p className="cabecera">UTIM · Hospital de Niños Ricardo Gutiérrez</p>
-        {lista.map((s) => <Grupo key={s.id} s={s} hora={hora} dia={dia} />)}
-        {lista.length === 0 && <p className="vacio">Sin resultados para «{q}»</p>}
-        <p className="nota">Formularios de la cartelera de la UTIM, probados el 16/12/2026.<br />El estado se calcula con la hora de este dispositivo.</p>
+    <div className="hoja">
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
+        <filter id="trazo"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" /><feDisplacementMap in="SourceGraphic" scale="1.6" /></filter>
+      </svg>
+      <header className="portada">
+        <div className="marca">
+          <p className="meta">UTIM · Hospital de Niños Ricardo Gutiérrez</p>
+          <h1>Interconsultas</h1>
+          <p className="lema">Cinco servicios, un formulario cada uno. Tocá la lámina para pedir.</p>
+        </div>
+        <dl className="cajetin">
+          <div><dt>Fecha</dt><dd>{DIAS[dia]} {ahora.getDate()} de {MESES[ahora.getMonth()]}</dd></div>
+          <div><dt>Hora</dt><dd className="num">{hhmm}</dd></div>
+          <div><dt>Escala</dt><dd>06 – 18 h</dd></div>
+          <div><dt>Hoja</dt><dd>1 / 1</dd></div>
+        </dl>
+      </header>
+      <main className="laminas">
+        {SERVICIOS.map((s, i) => <Lamina key={s.id} s={s} n={i + 1} hora={hora} dia={dia} />)}
       </main>
-    </>
+      <footer className="pie">
+        <span>Formularios de la cartelera de la UTIM · verificados el 16/12/2026</span>
+        <span>El estado se calcula con la hora de este dispositivo</span>
+      </footer>
+    </div>
   )
 }
