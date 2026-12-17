@@ -66,9 +66,6 @@ export default function App() {
   const hhmm = ahora.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false })
   return (
     <div className="hoja">
-      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
-        <filter id="trazo"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" /><feDisplacementMap in="SourceGraphic" scale="1.6" /></filter>
-      </svg>
       <header className="portada">
         <div className="marca">
           <p className="meta">UTIM · Hospital de Niños Ricardo Gutiérrez</p>
