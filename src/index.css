@@ -74,3 +74,111 @@ h2{font-weight:600;font-size:clamp(30px,3.6vw,38px);line-height:1;letter-spacing
   .apuntes{font-size:16.5px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ——— Una sola vista: todo entra en la pantalla ——— */
+.lamina h2{margin-top:6px}
+.corta,.info,.ficha{display:none}
+.abrir::after{content:"";position:absolute;inset:0;z-index:1}
+.abrir b{font-weight:500}
+
+/* computadora: láminas como filas de un plano */
+@media (min-width:900px){
+  html,body{height:100%}
+  .hoja{height:100dvh;display:flex;flex-direction:column;padding-top:clamp(16px,3vh,36px);padding-bottom:clamp(12px,2vh,24px);max-width:1360px}
+  .portada{padding-bottom:clamp(10px,1.6vh,18px)}
+  h1{font-size:clamp(44px,7vh,84px);margin:6px 0 4px}
+  .lema{font-size:clamp(16px,2vh,20px)}
+  .laminas{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:repeat(5,1fr);gap:clamp(8px,1.3vh,14px);margin-top:clamp(12px,2vh,22px)}
+  .lamina{display:grid;grid-template-columns:minmax(230px,1fr) minmax(260px,1.25fr) minmax(260px,1.35fr) 190px;align-items:center;gap:0 clamp(18px,2.4vw,36px);padding:clamp(8px,1.2vh,14px) 22px}
+  .lamina h2{font-size:clamp(24px,3.4vh,34px);margin-top:4px}
+  .bajada{font-size:clamp(14px,1.8vh,17px)}
+  .rotulo{justify-content:flex-start;gap:14px}
+  .escala{margin:16px 0 0}
+  .sin-corte{margin-top:18px}
+  .apuntes{margin:0;font-size:clamp(14px,1.75vh,16.5px);gap:1px}
+  .abrir{margin:0;align-self:center;min-height:44px}
+  .pie{margin-top:clamp(10px,1.6vh,18px)}
+}
+
+/* celular: compacto, el detalle va en una ficha */
+@media (max-width:899.98px){
+  html,body{height:100%}
+  .hoja{height:100dvh;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom))}
+  .portada{grid-template-columns:1fr auto;align-items:end;gap:10px;padding-bottom:8px}
+  .meta{font-size:9px;letter-spacing:.14em}
+  h1{font-size:clamp(30px,5.2vh,42px);margin:4px 0 0}
+  .lema{display:none}
+  .cajetin{min-width:0;grid-template-columns:auto}
+  .cajetin div:nth-child(1),.cajetin div:nth-child(3),.cajetin div:nth-child(4){display:none}
+  .cajetin div{border:0;padding:5px 9px}
+  .cajetin .num{font-size:18px}
+  .laminas{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:repeat(5,1fr);gap:clamp(6px,1.1vh,10px);margin-top:clamp(8px,1.4vh,14px)}
+  .lamina{padding:clamp(7px,1.1vh,12px) 14px;justify-content:space-between;box-shadow:0 10px 20px -18px rgba(28,25,21,.4)}
+  .lamina::before{inset:3px}
+  .rotulo{font-size:9.5px;padding-right:34px}
+  .nota{padding:2px 6px}
+  .lamina h2{font-size:clamp(21px,3.4vh,28px);margin-top:2px}
+  .bajada,.apuntes,.sin-corte{display:none}
+  .escala{margin:clamp(12px,2vh,18px) 0 0}
+  .regla{height:16px}
+  .tick.mayor{height:8px}.tick{height:4px}
+  .tick em{top:5px;font-size:8.5px}
+  .corte{height:16px}.corte em{bottom:14px;font-size:9px}
+  .ahora::after{bottom:-16px;height:14px}
+  .corta{display:block;font-size:clamp(13.5px,2vh,16px);font-weight:500;font-style:italic;color:var(--grafito);margin-top:clamp(12px,1.9vh,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lamina .abrir{position:absolute;inset:0;margin:0;min-height:0;padding:0;border:0;background:none;color:transparent;font-size:0}
+  .lamina .abrir span{display:none}
+  .info{display:grid;place-items:center;position:absolute;z-index:2;top:clamp(6px,1vh,10px);right:10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--hilo);background:rgba(255,253,248,.85);
+    font:italic 600 16px var(--serif);color:var(--tinta);cursor:pointer}
+  .info::before{content:"";position:absolute;inset:-8px}
+  .pie{display:none}
+  .ficha{display:block;margin:auto auto 0;width:100%;max-width:none;border:0;padding:0;background:transparent;color:var(--tinta)}
+  .ficha:not([open]){display:none}
+  .ficha::backdrop{background:rgba(28,25,21,.35)}
+  .ficha-in{position:relative;overflow:hidden;background:var(--papel) url("/interconsultas-utim/papel.png");border-top:1px solid var(--tinta);padding:20px 20px calc(18px + env(safe-area-inset-bottom));animation:sube .22s ease-out}
+  .ficha h3{font:600 32px/1 var(--serif);margin-top:6px}
+  .ficha .bajada{display:block}
+  .ficha .apuntes{display:flex;margin-top:14px}
+  .ficha .abrir{margin-top:18px}
+  .cerrar{display:block;width:100%;margin-top:8px;min-height:44px;border:0;background:none;font:500 12px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--grafito)}
+  @keyframes sube{from{transform:translateY(30px);opacity:0}}
+}
+/* ajustes finos de la vista única */
+.rotulo span{white-space:nowrap}
+@media (min-width:900px){
+  .lamina{grid-template-columns:minmax(250px,1fr) minmax(260px,1.2fr) minmax(260px,1.35fr) 220px}
+  .abrir{letter-spacing:.14em;white-space:nowrap;padding:0 14px}
+  .escala{margin:20px 0 6px}
+}
+@media (min-width:900px) and (max-height:760px){
+  .bajada,.sin-corte,.lema{display:none}
+  .apuntes{font-size:14px;line-height:1.2}
+  .lamina h2{font-size:clamp(22px,3.6vh,30px)}
+}
+@media (max-width:899.98px){
+  .lamina h2{font-size:clamp(20px,3.1vh,27px)}
+  .escala{margin:clamp(10px,1.7vh,16px) 0 0}
+  .tick em{top:10px}
+  .corta{margin-top:clamp(12px,2vh,18px);line-height:1.2;font-size:clamp(13px,1.9vh,15.5px)}
+  .lamina{display:flex;flex-direction:column;justify-content:space-between}
+}
+@media (max-width:899.98px){
+  .cab{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:8px;padding-right:34px}
+  .rotulo{padding-right:0}
+  .rotulo .fig{display:none}
+  .nota{font-size:9px;letter-spacing:.12em}
+  .lamina h2{margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .info{top:50%;transform:translateY(-50%);top:clamp(8px,1.4vh,14px);transform:none}
+  .escala{margin:clamp(14px,2.2vh,20px) 0 0}
+}
+@media (max-width:380px){.nota{font-size:8.5px;letter-spacing:.08em;padding:2px 5px}}
+@media (max-width:899.98px) and (max-height:620px){
+  .meta{display:none}
+  h1{font-size:30px}
+  .cajetin .num{font-size:16px}
+  .laminas{gap:6px;margin-top:6px}
+  .lamina{padding:6px 12px}
+  .lamina h2{font-size:20px}
+  .escala{margin:12px 0 0}
+  .corta{margin-top:11px;font-size:13px}
+}
