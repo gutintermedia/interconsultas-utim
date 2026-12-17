@@ -1,0 +1,74 @@
+export type Estado = { tono: 'ok' | 'tarde' | 'alerta'; texto: string }
+
+export type Servicio = {
+  id: string
+  nombre: string
+  sigla: string
+  color: string
+  url: string
+  bajada: string
+  reglas: string[]
+  urgencia?: string
+  estado: (hora: number, dia: number) => Estado
+}
+
+const hoyHasta = (h: number, lim: number, siNo: string): Estado =>
+  h < lim ? { tono: 'ok', texto: `Hoy · hasta las ${lim} h` } : { tono: 'tarde', texto: siNo }
+
+export const SERVICIOS: Servicio[] = [
+  {
+    id: 'endo',
+    nombre: 'Endocrinología',
+    sigla: 'En',
+    color: '#6d3fc0',
+    url: 'https://docs.google.com/forms/d/e/1FAIpQLSdv1GxvYnFGtky2lmbUFKblnpY0nQNRuF7IHeXRNOOMEiBj4g/viewform',
+    bajada: 'Responden por SIGEHOS en 24 a 48 h',
+    reglas: [],
+    urgencia: 'Presenciales: ir al servicio.',
+    estado: () => ({ tono: 'ok', texto: 'Respuesta en 24-48 h' }),
+  },
+  {
+    id: 'nutri',
+    nombre: 'Nutrición',
+    sigla: 'Nu',
+    color: '#1f8a5b',
+    url: 'https://docs.google.com/forms/d/e/1FAIpQLSewH1vX_w_j_TIx-CO9Xz9ZEMo5lF_eJGRCRZLn0T7EtDMC2w/viewform',
+    bajada: 'Internados: iniciar o continuar seguimiento',
+    reglas: ['Se leen hasta las 10 h; después, al día siguiente.', 'Martes: día académico, sin recorrida.'],
+    urgencia: 'Diabetes, hiperglucemia, cetoacidosis o inicio de NP: ir al servicio.',
+    estado: (h, d) => (d === 2 ? { tono: 'alerta', texto: 'Martes · sin recorrida' } : hoyHasta(h, 10, 'Pasa a mañana')),
+  },
+  {
+    id: 'pali',
+    nombre: 'Cuidados Paliativos',
+    sigla: 'CP',
+    color: '#2b6cb0',
+    url: 'https://docs.google.com/forms/d/e/1FAIpQLSeiWjWoauRkcyEYUKgrObq6Qh9dSCKgsQaxhyQgLqKlCGhZwg/viewform',
+    bajada: 'Se ven cada mañana a las 8 h',
+    reglas: ['Las que llegan después de las 8 h, al día siguiente.'],
+    estado: (h) => (h < 8 ? { tono: 'ok', texto: 'Hoy a las 8 h' } : { tono: 'tarde', texto: 'Mañana a las 8 h' }),
+  },
+  {
+    id: 'plas',
+    nombre: 'Cirugía Plástica',
+    sigla: 'Pl',
+    color: '#b83280',
+    url: 'https://docs.google.com/forms/d/e/1FAIpQLSekjZ8lsoQJIqSO7_76jcrvKVY-LhqL4_cMPCugf6hMPpwdqQ/viewform',
+    bajada: 'Antes de las 10 h se resuelven en el día',
+    reglas: ['Internación: solo por este formulario.'],
+    urgencia: 'Enviarlo y llamar al int. 546/547, o escribir a cirplasticagutierrez@gmail.com.',
+    estado: (h) => hoyHasta(h, 10, 'Pasa a mañana'),
+  },
+  {
+    id: 'gastro',
+    nombre: 'Gastroenterología',
+    sigla: 'Ga',
+    color: '#c05621',
+    url: 'https://docs.google.com/forms/d/e/1FAIpQLSeFKbNUWhPxA-BLdalI1FzmiDnQZsV-E3-zzKDMkelfC3XrNA/viewform',
+    bajada: 'Solo médicos · se carga hasta las 14 h',
+    reglas: ['Antes de las 10 h se resuelven en el día.', 'Ambulatorios: enviarlo y presentar al paciente en el servicio.'],
+    urgencia: 'Enviarlo y comunicarse con el servicio.',
+    estado: (h) =>
+      h >= 14 ? { tono: 'tarde', texto: 'Cerrado · mañana' } : h < 10 ? { tono: 'ok', texto: 'Hoy · hasta las 10 h' } : { tono: 'tarde', texto: 'Carga hasta las 14 h' },
+  },
+]
